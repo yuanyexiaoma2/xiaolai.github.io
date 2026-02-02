@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flomo 风格随手记</title>
+  <link rel="icon" href="/favicon.ico" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1b1f2a;
+      --muted: #6b7280;
+      --primary: #2f80ed;
+      --primary-weak: rgba(47, 128, 237, 0.12);
+      --border: #e4e7ef;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      font-family: "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+    }
+
+    header {
+      padding: 32px 20px 0;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto 60px;
+      padding: 0 20px;
+    }
+
+    .composer {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .composer textarea {
+      width: 100%;
+      min-height: 120px;
+      border: none;
+      resize: vertical;
+      font-size: 16px;
+      line-height: 1.6;
+      font-family: inherit;
+      background: transparent;
+      outline: none;
+    }
+
+    .composer .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .composer .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .composer button {
+      border: none;
+      background: var(--primary);
+      color: white;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .composer button:hover {
+      box-shadow: 0 10px 20px rgba(47, 128, 237, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .toolbar {
+      margin: 24px 0 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .toolbar input {
+      flex: 1 1 240px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      font-size: 14px;
+      outline: none;
+      background: var(--card);
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--primary-weak);
+      color: var(--primary);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .tag.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 16px;
+    }
+
+    .note-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .note-card header {
+      padding: 0;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .note-card time {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .note-card .note-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .note-card button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .note-card p {
+      margin: 0 0 12px;
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+
+    .note-card .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .note-card .meta span {
+      font-size: 12px;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 0;
+      font-size: 14px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px 0 40px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>随手记</h1>
+    <p>像 flomo 一样快速记录想法，数据只保存在你的浏览器。</p>
+  </header>
+  <main>
+    <section class="composer">
+      <textarea id="noteInput" placeholder="想到什么就记下来吧… 支持 #标签 #工作"></textarea>
+      <div class="actions">
+        <span class="hint">快捷提示：输入 #标签 方便检索</span>
+        <button id="saveBtn" type="button">记录一下</button>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <input id="searchInput" type="text" placeholder="搜索你的笔记或 #标签" />
+      <div class="tag-list" id="tagList"></div>
+    </section>
+
+    <section class="timeline" id="timeline"></section>
+    <div class="empty" id="emptyState">还没有记录，先写下第一条吧！</div>
+  </main>
+  <footer>
+    Tips：数据存储在本地浏览器（localStorage），清理缓存会清空记录。
+  </footer>
+
+  <script>
+    const storageKey = "flomo-notes";
+    const noteInput = document.getElementById("noteInput");
+    const saveBtn = document.getElementById("saveBtn");
+    const timeline = document.getElementById("timeline");
+    const tagList = document.getElementById("tagList");
+    const searchInput = document.getElementById("searchInput");
+    const emptyState = document.getElementById("emptyState");
+
+    const state = {
+      notes: [],
+      activeTag: null,
+      query: "",
+    };
+
+    const formatDate = (date) => {
+      return new Intl.DateTimeFormat("zh-CN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(date);
+    };
+
+    const parseTags = (text) => {
+      const tags = new Set();
+      text.replace(/#([^#\s]+)/g, (_, tag) => {
+        tags.add(tag.trim());
+      });
+      return Array.from(tags);
+    };
+
+    const loadNotes = () => {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        state.notes = raw ? JSON.parse(raw) : [];
+      } catch (error) {
+        state.notes = [];
+      }
+    };
+
+    const saveNotes = () => {
+      localStorage.setItem(storageKey, JSON.stringify(state.notes));
+    };
+
+    const addNote = (content) => {
+      const trimmed = content.trim();
+      if (!trimmed) return;
+      const now = new Date();
+      const note = {
+        id: `${now.getTime()}-${Math.random().toString(16).slice(2)}`,
+        content: trimmed,
+        tags: parseTags(trimmed),
+        createdAt: now.toISOString(),
+      };
+      state.notes.unshift(note);
+      saveNotes();
+      noteInput.value = "";
+      render();
+    };
+
+    const removeNote = (id) => {
+      state.notes = state.notes.filter((note) => note.id !== id);
+      saveNotes();
+      render();
+    };
+
+    const renderTags = (notes) => {
+      const tags = new Map();
+      notes.forEach((note) => {
+        note.tags.forEach((tag) => {
+          tags.set(tag, (tags.get(tag) || 0) + 1);
+        });
+      });
+
+      tagList.innerHTML = "";
+      if (tags.size === 0) return;
+
+      tags.forEach((count, tag) => {
+        const tagEl = document.createElement("span");
+        tagEl.className = "tag" + (state.activeTag === tag ? " active" : "");
+        tagEl.textContent = `#${tag} (${count})`;
+        tagEl.addEventListener("click", () => {
+          state.activeTag = state.activeTag === tag ? null : tag;
+          render();
+        });
+        tagList.appendChild(tagEl);
+      });
+    };
+
+    const renderNotes = (notes) => {
+      timeline.innerHTML = "";
+      if (notes.length === 0) {
+        emptyState.style.display = "block";
+        return;
+      }
+      emptyState.style.display = "none";
+
+      notes.forEach((note) => {
+        const card = document.createElement("article");
+        card.className = "note-card";
+
+        const cardHeader = document.createElement("header");
+        const time = document.createElement("time");
+        time.textContent = formatDate(new Date(note.createdAt));
+        const actions = document.createElement("div");
+        actions.className = "note-actions";
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "删除";
+        deleteBtn.addEventListener("click", () => removeNote(note.id));
+        actions.appendChild(deleteBtn);
+        cardHeader.appendChild(time);
+        cardHeader.appendChild(actions);
+
+        const body = document.createElement("p");
+        body.textContent = note.content;
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        note.tags.forEach((tag) => {
+          const tagChip = document.createElement("span");
+          tagChip.textContent = `#${tag}`;
+          meta.appendChild(tagChip);
+        });
+
+        card.appendChild(cardHeader);
+        card.appendChild(body);
+        if (note.tags.length > 0) {
+          card.appendChild(meta);
+        }
+        timeline.appendChild(card);
+      });
+    };
+
+    const applyFilters = () => {
+      const query = state.query.trim().toLowerCase();
+      return state.notes.filter((note) => {
+        const matchesTag = state.activeTag
+          ? note.tags.includes(state.activeTag)
+          : true;
+        const matchesQuery = query
+          ? note.content.toLowerCase().includes(query) ||
+            note.tags.some((tag) => `#${tag}`.includes(query))
+          : true;
+        return matchesTag && matchesQuery;
+      });
+    };
+
+    const render = () => {
+      const filteredNotes = applyFilters();
+      renderTags(state.notes);
+      renderNotes(filteredNotes);
+    };
+
+    saveBtn.addEventListener("click", () => addNote(noteInput.value));
+    noteInput.addEventListener("keydown", (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+        addNote(noteInput.value);
+      }
+    });
+
+    searchInput.addEventListener("input", (event) => {
+      state.query = event.target.value;
+      render();
+    });
+
+    loadNotes();
+    render();
+  </script>
+</body>
+</html>
